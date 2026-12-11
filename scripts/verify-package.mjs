@@ -10,7 +10,8 @@
  *   3. `files` 必须显式列出，且覆盖所有 export 目标（否则分发面不完整，
  *      商店会判 `fixed-source scan is incomplete`）；
  *   4. 不能有生命周期脚本（商店自动通道不允许跑 prepare/install）；
- *   5. 运行时依赖必须为空（本仓库刻意零依赖）。
+ *   5. 运行时依赖必须为空（本仓库刻意零依赖）；
+ *   6. 运行时相对 import 的目标必须都在 `files` 分发面里（漏一个就是「装上打不开」）。
  *
  * 只读本地文件，不联网、不安装。用法：`node scripts/verify-package.mjs`
  */
@@ -142,6 +143,37 @@ if (!Array.isArray(files) || files.length === 0) {
   }
   for (const required of ['index.js', 'client.js', 'cordis.patch.yml', 'preset/chat/agent.cordis.yml']) {
     if (!packaged.has(required)) problems.push(`运行时文件没被打包：${required}`)
+  }
+
+  // ── 3b) 运行时 import 必须都在分发面里 ─────────────────────────────────
+  // 0.7.9 新增 paths.js 却没写进 files：源码、测试全绿，装出来的包里没有它，
+  // 六个模块一起 ERR_MODULE_NOT_FOUND，两个预设整条挂载失败（issue #3）。
+  const runtimeFiles = []
+  const collectRuntime = (dir) => {
+    for (const name of readdirSync(dir)) {
+      if (name === 'node_modules' || name === '.git' || name === 'tests' || name === 'scripts') continue
+      const absolute = join(dir, name)
+      if (statSync(absolute).isDirectory()) collectRuntime(absolute)
+      else if (/\.(?:m?js)$/.test(name)) runtimeFiles.push(relative(root, absolute))
+    }
+  }
+  collectRuntime(root)
+  const importSpecifier = /(?:from\s*|import\s*\(\s*|import\s+)['"](\.\/[^'"]+|\.\.\/[^'"]+)['"]/g
+  const reported = new Set()
+  for (const file of runtimeFiles) {
+    for (const match of readFileSync(join(root, file), 'utf8').matchAll(importSpecifier)) {
+      const target = relative(root, resolve(root, dirname(file), match[1])).split('\\').join('/')
+      const key = `${file} -> ${target}`
+      if (!existsSync(join(root, target))) {
+        if (!reported.has(key)) problems.push(`${file} 引用了不存在的文件：${match[1]}`)
+        reported.add(key)
+        continue
+      }
+      if (!packaged.has(target) && !reported.has(key)) {
+        problems.push(`${file} 依赖的 ${target} 不在 files 分发面里`)
+        reported.add(key)
+      }
+    }
   }
 }
 
