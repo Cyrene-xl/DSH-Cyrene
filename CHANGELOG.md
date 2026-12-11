@@ -4,6 +4,19 @@
 `git log`（每条说明都写得比较长），已知的坑看 [`docs/pitfalls.md`](./docs/pitfalls.md)
 与 [`docs/windows.md`](./docs/windows.md)。
 
+## [0.7.11] — 2026-12-11
+
+修复从 GitHub / tarball 安装后两套预设全部挂载失败。
+
+- 根因：0.7.9 新增的 `paths.js` 没有写进 `package.json` 的 `files`；
+  `github:` / tarball 按白名单打包，装出来的包缺这个文件，
+  `memory.js` / `nickname.js` / `scene.js` / `style.js` / `worldbook/index.mjs`
+  一起 `ERR_MODULE_NOT_FOUND`，`chat` 与 `cyrene-work` 整条预设挂载失败。
+- `files` 补 `paths.js`，`harness:check` 补 `node --check paths.js`；
+- `scripts/verify-package.mjs` 新增「运行时相对 import 必须在 `files` 分发面里」检查；
+- `npm pack` 46 个文件，`paths.js` 已在包内；测试 253 条通过。
+- `link:` 本地目录安装不受影响。
+
 ## [0.7.10] — 2026-11-20
 
 角色扮演的多人同台、聊天模式只读文件，以及 DSH 0.2.2 兼容。
