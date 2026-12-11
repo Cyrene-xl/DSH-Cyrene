@@ -55,11 +55,11 @@
 这里直接写描述符，交给 `tools.register()` 校验（它只要求 `output` 带 `schema` 与
 `render`，并校验 schema 合法）。
 
-## 包的锚点仍然是空壳
+## 包的主机半边
 
-`index.js` 依旧不做任何运行时改动，只作为 profile bundle 的可加载锚点，
-外加一行启动日志（提示用户去装预设）。真正干活的宿主逻辑都在上面那两个
-会话级插件里。
+`index.js` 不只是可加载锚点：它还提供五个本机接口 —— `/cyrene-nickname-api`、
+`/cyrene-scene-api`、`/cyrene-style-api`、`/cyrene-update-api`、`/cyrene-edit-api`，
+外加一行启动日志（提示用户去装预设）。会话级插件的注册仍在上面那两个文件里。
 
 ## 预设的安装不在这里
 

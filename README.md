@@ -114,9 +114,9 @@ dsh plugin --profile <你的 profile> add link:/你的路径/DSH-Cyrene
 `cordis.patch.yml` 是纯 `insert` 形式，不往机器上写任何硬编码路径。
 
 装好、重启之后，**设置 → 通用**里会多四行：「表达风格」「称呼偏好」「角色扮演模式」和「检查更新」
-（本包的浏览器半边 `client.js` 渲染；主机半边 `index.js` 提供 `/cyrene-nickname-api`
-与 `/cyrene-scene-api`）。这两行依赖 `dsh plugin add` 这一步 —— 只拷预设、没装插件本体
-的部署里，预设照常能跑，只是设置页没有这两行：直接改 `<DSH_HOME>/cyrene-scene.json`
+（本包的浏览器半边 `client.js` 渲染；主机半边 `index.js` 提供 `/cyrene-nickname-api`、
+`/cyrene-scene-api`、`/cyrene-style-api` 与 `/cyrene-update-api`）。这四行依赖 `dsh plugin add` 这一步 —— 只拷预设、没装插件本体
+的部署里，预设照常能跑，只是设置页没有这四行：直接改 `<DSH_HOME>/cyrene-scene.json`
 （开关）或 `dsha-brand-rename.json`（称呼）一样生效。
 
 ### 2. 装预设（必须单独做一步）
@@ -193,10 +193,10 @@ node scripts/install.mjs --yes
 > 少了它我们的声明会被静默跳过。
 
 预设 id 是**自动发现**的（扫描含 `agent.cordis.yml` 的子目录），所以以后新增预设
-只要在 `preset/` 下新建目录，四个安装脚本都不用改。
+只要在 `preset/` 下新建目录，两个安装脚本（`install.sh` / `install.mjs`）都不用改。
 
 如果目标已存在且内容不同，**默认拒绝覆盖**（避免抹掉你自己填的人设），
-要覆盖得加 `--force` / `-Force`，会先自动备份。
+要覆盖得加 `--force`，会先自动备份。
 
 `$DSH_HOME` 环境变量可覆盖默认的 `~/.dsh`。
 
@@ -241,7 +241,7 @@ node scripts/install.mjs --yes
 | workflow / ralph | ❌ 不提供 | ⚠️ **默认关闭**（见下） |
 | 表情包 | ⚠️ 需另装 `dsh-meme` 才生效（见下） | ⚠️ 同上 |
 
-> **为什么 workflow / ralph 默认关着？** 这三行（`workflow-worker-thread`、
+> **为什么 workflow / ralph 默认关着？** 这三行（`workflow-ptc`、
 > `tool-workflow`、`tool-ralph`）依赖 `workflowEngine` 服务，而该 worker
 > **在某些部署里起不来**（实测：DSH 桌面端 0.2.0-rc.2）。起不来时它们会一直
 > `waiting for workflowEngine`，激活审计据此判定**整条预设「加载失败」**——
