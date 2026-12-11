@@ -27,8 +27,8 @@
 
 | 文件 | 作用 |
 | --- | --- |
-| `index.js` | 主机半边：`/cyrene-scene-api`、`/cyrene-nickname-api`、`/cyrene-edit-api`、编辑图标 |
-| `client.js` | 浏览器半边：设置 → 通用里的两行、编辑按钮与版本箭头 |
+| `index.js` | 主机半边：`/cyrene-scene-api`、`/cyrene-nickname-api`、`/cyrene-style-api`、`/cyrene-update-api`、`/cyrene-edit-api`、编辑图标 |
+| `client.js` | 浏览器半边：设置 → 通用里的四行、编辑按钮与版本箭头 |
 | `memory.js` / `nickname.js` / `scene.js` / `style.js` | 会话级插件（由预设挂载） |
 | `worldbook/*.mjs`、`worldbook/data/*.md` | 世界书解析/匹配/注入 + 随包数据（只读） |
 | `preset/chat/`、`preset/cyrene-work/` | 两套 agent 预设（人设 + 工具挂载） |
