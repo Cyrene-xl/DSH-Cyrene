@@ -229,7 +229,7 @@ node scripts/install.mjs --yes
 | 联网搜索 | ✅ `@deepseek-ai/dsh-tool-web`（`fetch: true`） | ✅ 同上 |
 | 读文本文件 | ✅ `@deepseek-ai/dsh-tool-fs`（只读：`read`，写/改/图片全关） | ✅ 完整 |
 | 长期记忆 | ✅ 本包 `memory.js`：`remember` / `forget` | ✅ 同上，**与对话模式共用同一份文件** |
-| 世界书 | ✅ 本包 `worldbook/`，**数据随包发运**（61 条） | ✅ 同上 |
+| 世界书 | ✅ 本包 `worldbook/`，**数据随包发运**（70 条） | ✅ 同上 |
 | 运行时上下文快照 | ✅ `includeRuntimeContext: true`（世界书依赖它） | ✅ 同上 |
 | 称呼 | ✅ 本包 `nickname.js`：称呼偏好 > 昵称 > 默认「伙伴」；设置里改、对话里也能改口 | ❌ **未挂** —— 人设正文也没引用它 |
 | 表达风格档位 | ✅ 本包 `style.js`：五档 + custom，`/style` 切换（按会话） | ❌ **未挂**（上游 work/code 模式不吃风格） |
