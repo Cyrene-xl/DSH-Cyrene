@@ -762,6 +762,11 @@
       - **需要对方做选择时，用 `ask_user_question` 把选项摆清楚**，不要在正文里连问。
       - **对方只是在分享、闲聊、讲自己的事时，正常回应即可**，不必每轮都追问细节 ——
         这是"主动性"最容易过界的地方。
+# DSH 0.4 新增：提示智能体在自然节点汇报进度。旧版 DSH 没有这个包时自动禁用。
+- id: progress-updates
+  name: '@deepseek-ai/dsh-progress-updates'
+  disabled: !!js "(() => { const m = process.getBuiltinModule('node:module'); const bases = [process.argv[1]]; if (typeof baseUrl !== 'undefined') bases.push(baseUrl); for (const b of bases) { if (!b) continue; try { m.createRequire(b).resolve('@deepseek-ai/dsh-progress-updates'); return false } catch {} } return true })()"
+
 - id: agent-instructions
   name: '@deepseek-ai/dsh-agent-instructions'
   config:
@@ -852,7 +857,7 @@
       name: '@deepseek-ai/dsh-plan-mode'
       config:
         section: |
-              You are in plan mode. Stay in plan mode until exit_plan_mode succeeds or the user switches the session mode. Imperative language to implement changes means plan the implementation, not execute it. A user's conversational agreement — including an answer confirming something you asked — approves nothing and does not end plan mode; fold the confirmed decision into the plan and submit it through exit_plan_mode.
+              You are in plan mode. Stay in plan mode until the user approves your plan through exit_plan_mode or switches the session mode. Imperative language to implement changes means plan the implementation, not execute it. A user's conversational agreement — including an answer confirming something you asked — approves nothing and does not end plan mode; fold the confirmed decision into the plan and submit it through exit_plan_mode.
 
               Explore first. Use non-mutating reads, searches, static analysis, and checks to ground the plan in the actual repository. Do not edit or write files, change configuration, run formatters or code generation that rewrites tracked files, commit, or otherwise carry out the plan. Prefer existing functions and patterns over new machinery.
 
@@ -895,7 +900,7 @@
         headChars: 4096
         tailChars: 1024
 
-# ── delegation and workflows ────────────────────────────────────────────────
+# ── delegation ──────────────────────────────────────────────────────────────
 
 # The `subagents` registry and its spawn/fork backends live in the HOST
 # composition: the registry is a process singleton whose cross-session queries
@@ -903,93 +908,51 @@
 # registered once. This preset contributes the delegation TOOLS, which resolve
 # that host registry.
 #
-# `workflows` is different — nothing outside an agent reads it — so every row
-# that reaches it shares one entry-local realm here, and a consumer left
-# outside would resolve a host registry this preset does not populate.
-- id: delegation
-  name: cordis:group
-  group: true
-  isolate:
-    workflowEngine: true
+# DSH 0.4 removed the workflowEngine realm and the workflow/Ralph tools; these
+# rows use the same top-level shape as the built-in standard preset.
+- id: tool-subagent-control
+  name: '@deepseek-ai/dsh-tool-subagent-control'
   config:
-    - id: tool-subagent-control
-      name: '@deepseek-ai/dsh-tool-subagent-control'
+    interrupt: false
 
-    - id: tool-subagent
-      name: '@deepseek-ai/dsh-tool-subagent'
-      config:
-        provider: spawn
-        toolName: subagent
-        # 0.2.1 用 modelSelectionSettings；0.2.2 改成 modelSelection + modelDiscovery。
-        # 两个都写：旧版忽略不认识的键，新版忽略旧键，升级时不用再改预设。
-        modelSelectionSettings: true
-        modelSelection: true
-        modelDiscovery: true
-        backgroundMode: continuable
+- id: tool-subagent
+  name: '@deepseek-ai/dsh-tool-subagent'
+  config:
+    provider: spawn
+    toolName: subagent
+    # 0.2.1 用 modelSelectionSettings；0.2.2 起改成 modelSelection + modelDiscovery。
+    # 两个都写：旧版忽略不认识的键，新版忽略旧键，升级时不用再改预设。
+    modelSelectionSettings: true
+    modelSelection: true
+    modelDiscovery: true
 
-    # Fork omits model selection so provider/model stay equal to the parent and
-    # the inherited history remains eligible for KV Cache reuse. This preset
-    # keeps fork continuable; parent and child inherit the same messaging tool,
-    # while the parent id and return guidance follow the inherited history.
-    - id: tool-subagent-fork
-      name: '@deepseek-ai/dsh-tool-subagent'
-      config:
-        provider: fork
-        toolName: subagent_fork
-        backgroundMode: continuable
+# Fork omits model selection so provider/model stay equal to the parent and
+# the inherited history remains eligible for KV Cache reuse.
+- id: tool-subagent-fork
+  name: '@deepseek-ai/dsh-tool-subagent'
+  config:
+    provider: fork
+    toolName: subagent_fork
 
-    # Production dsh does not install these optional providers. Install the
-    # matching Bundle in this Profile and restart the Host, then copy this
-    # preset and remove `disabled` from the matching tool row. Host availability
-    # alone grants no tool.
-    - id: tool-subagent-codex
-      name: '@deepseek-ai/dsh-tool-subagent'
-      disabled: true
-      config:
-        provider: codex
-        toolName: subagent_codex
-        backgroundMode: one-shot
-        maxDepth: provider-managed
+# Production dsh does not install these optional providers. Install the
+# matching Bundle in this Profile and restart the Host, then copy this
+# preset and remove `disabled` from the matching tool row. Host availability
+# alone grants no tool.
+- id: tool-subagent-codex
+  name: '@deepseek-ai/dsh-tool-subagent'
+  disabled: true
+  config:
+    provider: codex
+    toolName: subagent_codex
+    maxDepth: provider-managed
 
-    - id: tool-subagent-claude-code
-      name: '@deepseek-ai/dsh-tool-subagent'
-      disabled: true
-      config:
-        provider: claude-code
-        toolName: subagent_claude_code
-        backgroundMode: one-shot
-        maxDepth: provider-managed
-
-    # ── 以下三行默认 disabled: true（本项目改动，非上游写法）────────────────
-    #
-    # 原因：这三行依赖 `workflowEngine` 这个服务（0.2.1 由 `workflow-worker-thread`
-    # 提供；0.2.2 已移除那个包）。**在某些部署里这个 worker 起不来**（实测：DSH 桌面端 0.2.0-rc.2），
-    # 于是 `tool-workflow` / `tool-ralph` 一直 "waiting for workflowEngine"，
-    # 激活审计据此判定**整条预设「加载失败」** —— 用户看到的是两个预设里
-    # 只有 `chat` 能用，而 `cyrene-work` 根本不出现。
-    #
-    # 取舍很清楚：**少三个工具 ≪ 整条预设加载失败**。所以默认关掉。
-    #
-    # 想在能跑 workflow 的部署里启用：把下面三行的 `disabled: true` 删掉即可
-    # （先确认 `workflowEngine` 在你那儿能起来 —— 起不来会连累整条预设）。
-    #
-    # ⚠️ 内置 standard 预设里这三行**没有** disabled。这是本预设与上游抄本之间
-    #    **唯一一处有意的差异**，tests/preset.test.mjs 有断言盯着它。
-    - id: workflow-ptc
-      name: '@deepseek-ai/dsh-workflow-ptc'
-      disabled: true
-
-
-    - id: tool-workflow
-      name: '@deepseek-ai/dsh-tool-workflow'
-      disabled: true
-
-    - id: tool-ralph
-      name: '@deepseek-ai/dsh-tool-ralph'
-      disabled: true
-      config:
-        subagentProvider: spawn
-        maxRounds: 64
+- id: tool-subagent-claude-code
+  name: '@deepseek-ai/dsh-tool-subagent'
+  disabled: true
+  config:
+    provider: claude-code
+    toolName: subagent_claude_code
+    maxDepth: provider-managed
 
 # ── remaining model-facing rows ─────────────────────────────────────────────
 
@@ -1019,8 +982,18 @@
     fetch: true
     searchTimeoutMs: 60000
 
+# DSH 0.3+ 的 standard 工具。0.2.x 的 DSH 没有这个包时自动禁用。
+- id: tool-cordis
+  name: '@deepseek-ai/dsh-tool-cordis'
+  disabled: !!js "(() => { const m = process.getBuiltinModule('node:module'); const bases = [process.argv[1]]; if (typeof baseUrl !== 'undefined') bases.push(baseUrl); for (const b of bases) { if (!b) continue; try { m.createRequire(b).resolve('@deepseek-ai/dsh-tool-cordis'); return false } catch {} } return true })()"
+
 - id: present
   name: '@deepseek-ai/dsh-tool-present'
+
+# DSH 0.3+ 的 standard 工具。0.2.x 的 DSH 没有这个包时自动禁用。
+- id: tool-document
+  name: '@deepseek-ai/dsh-tool-document'
+  disabled: !!js "(() => { const m = process.getBuiltinModule('node:module'); const bases = [process.argv[1]]; if (typeof baseUrl !== 'undefined') bases.push(baseUrl); for (const b of bases) { if (!b) continue; try { m.createRequire(b).resolve('@deepseek-ai/dsh-tool-document'); return false } catch {} } return true })()"
 
 
 # ── Cyrene 工作模式附加：记忆与世界书 ──────────────────────────────────────

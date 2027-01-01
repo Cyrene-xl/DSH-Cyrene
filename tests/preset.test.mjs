@@ -213,6 +213,9 @@ guarded('预设：cyrene-work 的工具行是 standard 的抄本 —— 只允�
   const INTENTIONALLY_REMOVED = [
     'tool-subagent-list-agents',  // 0.2.2 已删除该子路径，发现能力并入主包
     'workflow-worker-thread',     // 0.2.2 已移除该包
+    'delegation',                 // 0.4 去掉了 workflowEngine 隔离组，子代理行提到顶层
+    'workflow-ptc',               // 0.4 已移除 workflow / Ralph；旧版 standard 仍有
+    'tool-workflow',
   ];
   const missing = stdIds.filter((id) => !mineIds.includes(id) && !INTENTIONALLY_REMOVED.includes(id));
   assert.deepEqual(
@@ -230,35 +233,32 @@ guarded('预设：cyrene-work 的工具行是 standard 的抄本 —— 只允�
     /* 可选 provider：standard 里没有，本预设显式关掉留档。 */
     'tool-subagent-codex',
     'tool-subagent-claude-code',
-    /* workflow 默认关闭：standard 里有 tool-workflow，没有 tool-ralph。 */
-    'tool-ralph',
   ];
+  /* 版本可选行：行一直保留在预设里，缺包的 DSH 版本由 `disabled: !!js` 自动关掉。
+     老版本 standard 没有这些行时它们算“多出”；新版本 standard 也有时就不额外算。 */
+  const VERSION_GATED = ['progress-updates', 'tool-cordis', 'tool-document'];
+  const expectedExtra = [
+    ...ADDED,
+    ...VERSION_GATED.filter((id) => !stdIds.includes(id)),
+  ].sort();
   const extra = mineIds.filter((id) => !stdIds.includes(id)).sort();
   assert.deepEqual(
     extra,
-    [...ADDED].sort(),
+    expectedExtra,
     `cyrene-work 相对 standard 多出的行不是预期集合。\n`
       + `  实际多出：${extra.join(', ') || '(无)'}\n`
-      + `  预期只多：${ADDED.join(', ')}\n`
+      + `  预期只多：${expectedExtra.join(', ')}\n`
       + '→ 新增了附加行就把 ADDED 一起改掉；不是有意为之就删掉。',
   );
 
-  // 3) 与上游**有意不同**的地方：这三行我们默认 disabled。
+  // 3) 与上游**有意不同**的地方：本预设额外关闭的行。
   //
-  //    它们依赖 `workflowEngine`，而该服务在某些部署里起不来（实测 DSH 桌面端
-  //    0.2.0-rc.2）：`tool-workflow` / `tool-ralph` 会一直 waiting，激活审计据此
-  //    判定**整条预设加载失败** —— 用户看到的是预设根本不出现。
-  //    取舍：少三个工具 ≪ 整条预设加载失败。
-  //
-  //    这条断言的作用：将来若有人从 standard 重新整段抄一遍，会把 disabled 一起
-  //    丢掉、于是又踩回同一个坑。这里点出来，改的话必须同时改这行。
+  //    DSH 0.4 移除了 workflow / Ralph 及其 workflowEngine；预设里的那几行也已删除
+  //    （旧版 standard 仍有它们，已在 INTENTIONALLY_REMOVED 里豁免）。
+  //    这里剩下的是：插件管理器工具只给设置页用，本预设不暴露给模型；
+  //    以及两个可选的 subagent provider 行默认留档但关闭。
   const INTENTIONALLY_DISABLED = [
-    /* workflow 三件套 + ptc 变体：依赖 workflowEngine，起不来会连累整条预设。 */
-    'tool-workflow',
-    /* 插件管理器/市场工具：0.2.2 standard 默认为开，本预设仍刻意关掉（只给设置页用）。 */
     'tool-plugin-manager',
-    'tool-ralph',
-    'workflow-ptc',
     /* 可选 subagent provider：standard 里没有这两行，本预设留档但关掉。 */
     'tool-subagent-codex',
     'tool-subagent-claude-code',
@@ -281,14 +281,19 @@ guarded('预设：cyrene-work 的工具行是 standard 的抄本 —— 只允�
   const mineDisabled = disabledOf(mine);
   const stdDisabled = disabledOf(std);
   const newlyDisabled = mineDisabled.filter((id) => !stdDisabled.includes(id)).sort();
+  /* 老版本 standard 里已经是 disabled 的行（例如 0.2.1 的 tool-plugin-manager）
+     不算“本预设多关的”；只有标准里没关、或干脆没有的行才算。 */
+  const expectedDisabled = INTENTIONALLY_DISABLED.filter((id) => {
+    const row = std.find((r) => r.id === id);
+    return row === undefined || row.disabled !== true;
+  }).sort();
   assert.deepEqual(
     newlyDisabled,
-    [...INTENTIONALLY_DISABLED].sort(),
+    expectedDisabled,
     `cyrene-work 相对 standard 关闭的行不是预期集合。\n`
       + `  实际多关：${newlyDisabled.join(', ') || '(无)'}\n`
-      + `  预期只关：${INTENTIONALLY_DISABLED.join(', ')}\n`
-      + '→ 这三行依赖 workflowEngine，在起不来它的部署上会让**整条预设**判失败。'
-      + '改这个集合就要同时改这条断言。',
+      + `  预期只关：${expectedDisabled.join(', ')}\n`
+      + '→ 改这个集合就要同时改这条断言。',
   );
 });
 

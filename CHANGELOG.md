@@ -4,6 +4,19 @@
 `git log`（每条说明都写得比较长），已知的坑看 [`docs/pitfalls.md`](./docs/pitfalls.md)
 与 [`docs/windows.md`](./docs/windows.md)。
 
+## [0.7.13] — 2027-01-01
+
+兼容 DSH 0.4.0-rc.2。
+
+- `engines.dsh` 与插件清单的 `harnessVersion` 放宽到 `<0.5.0-0`；
+- `preset/cyrene-work` 与 DSH 0.4 的 standard 对齐：补上 `tool-cordis`、`tool-document`，
+  以及在 0.4 中新增的 `progress-updates`（旧版 DSH 没有对应包时自动禁用这些行）；
+- 移除 DSH 0.4 已下线的 `workflow` / `ralph` 工具行和 `workflowEngine` 隔离；
+- 子代理与计划模式配置按 0.4 standard 同步；
+- 修复全新 profile 的 `cordis.patch.yml` 只有注释头 + `[]` 时，安装脚本拼出非法 YAML 的问题；
+- 测试全量通过（含 DSH 0.3.0-rc.2 与 0.4.0-rc.2 的预设漂移对比）；
+  两套版本都用临时 profile 实装并启动，预设列表里能看到两套预设。
+
 ## [0.7.12] — 2026-12-20
 
 世界书扩充，兼容 DSH 0.3.0-rc.2。

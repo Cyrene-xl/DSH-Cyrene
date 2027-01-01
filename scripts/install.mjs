@@ -349,10 +349,21 @@ function nextPatchText(current, ids) {
   const body = patchBody(ids);
   const markerIndex = current.indexOf(DECLARATIVE_HEAD);
   if (markerIndex >= 0) return current.slice(0, markerIndex) + body;
-  const trimmed = current.trim();
-  return trimmed === '' || trimmed === '[]'
-    ? body
-    : `${current.replace(/\s*$/, '')}\n\n${body}`;
+  /* DSH 新 profile 的模板是「注释头 + 一行 []」；顶层的 [] 是空数组占位符，
+     不能当成真实补丁内容保留，否则会拼出 "[] - insert:" 这种非法 YAML。 */
+  const withoutEmptyArray = current.replace(/^\[\][ \t]*(?:#.*)?$/m, '');
+  const hasPlaceholder = withoutEmptyArray !== current;
+  const hasRealContent = withoutEmptyArray
+    .split(/\r?\n/)
+    .some((line) => {
+      const t = line.trim();
+      return t !== '' && !t.startsWith('#');
+    });
+  if ((current.trim() === '' || current.trim() === '[]') || (hasPlaceholder && !hasRealContent)) {
+    const prefix = (hasPlaceholder ? withoutEmptyArray : current).replace(/\s*$/, '');
+    return prefix === '' ? body : `${prefix}\n\n${body}`;
+  }
+  return `${current.replace(/\s*$/, '')}\n\n${body}`;
 }
 
 /**

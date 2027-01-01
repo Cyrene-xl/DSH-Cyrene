@@ -75,6 +75,27 @@ test('声明式代：把两套预设写进 profile 补丁，替换空补丁的 [
   assert.ok(out.includes('不需要再手动贴'), '提示应说明不需要手动贴')
 })
 
+test('声明式代：全新 profile 的「注释头 + []」也算空补丁', () => {
+  const home = makeHome({ declarative: ['p-new'] })
+  const patch = join(home, 'profiles', 'p-new', 'cordis.patch.yml')
+  const template = [
+    '# Your patch layer for this dsh profile, applied after every bundle layer:',
+    '# a top-level YAML array of loader patch entries (id-targeted config',
+    '# overrides, disables, and insert lists; `!!js` expressions allowed).',
+    '[]',
+    ''
+  ].join('\n')
+  writeFileSync(patch, template, 'utf8')
+
+  runInstall(home)
+  const text = readFileSync(patch, 'utf8')
+
+  assert.ok(text.includes('dsh-cyrene 预设声明'), '应写入我们的标记')
+  assert.ok(text.includes('preset-chat') && text.includes('preset-cyrene-work'), '应包含两套预设声明')
+  assert.ok(!/^\[\][ \t]*$/m.test(text), '占位空数组应被替换，不能留下裸 []')
+  assert.ok(text.includes('# Your patch layer'), '原有注释头应保留')
+})
+
 test('声明式代：重复跑是幂等的，不会重复追加', () => {
   const home = makeHome({ declarative: ['p-new'] })
   const patch = join(home, 'profiles', 'p-new', 'cordis.patch.yml')

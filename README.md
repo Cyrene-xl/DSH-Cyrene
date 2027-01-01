@@ -11,7 +11,7 @@
 | 预设 | 显示名 | 能力 |
 |---|---|---|
 | `preset/chat/` | **纯文本对话模式** | 整份替换系统提示词，纯以角色人格对话；只保留联网搜索、表情包与**只读文件**（`read`，不能写/改/执行），**不挂 Shell / 设备工具** |
-| `preset/cyrene-work/` | **昔涟工作模式** | 同样用角色人设整份替换系统提示词，但**带全套工具**（文件 / Shell / 计划 / 目标 / 子代理 / workflow）；干活时也保持她的身份与说话方式 |
+| `preset/cyrene-work/` | **昔涟工作模式** | 同样用角色人设整份替换系统提示词，但**带全套工具**（文件 / Shell / 计划 / 目标 / 子代理）；干活时也保持她的身份与说话方式 |
 
 两者共享同一份长期记忆（`<DSH_HOME>/cyrene-memory.md`），所以同一个角色在两个模式里的记忆是连续的。
 
@@ -238,18 +238,10 @@ node scripts/install.mjs --yes
 | 文件读写 / Shell / 文件检索 | ❌ 不提供 | ✅ `bash` / `pwsh` / `tool-fs` / `tool-fs-search` |
 | 计划 / 目标 / Skills | ❌ 不提供 | ✅ `plan-mode` / `tool-goal` / `tool-skill` |
 | 子代理（含 fork） | ❌ 不提供 | ✅ `tool-subagent` / `tool-subagent-fork` |
-| workflow / ralph | ❌ 不提供 | ⚠️ **默认关闭**（见下） |
 | 表情包 | ⚠️ 需另装 `dsh-meme` 才生效（见下） | ⚠️ 同上 |
 
-> **为什么 workflow / ralph 默认关着？** 这三行（`workflow-ptc`、
-> `tool-workflow`、`tool-ralph`）依赖 `workflowEngine` 服务，而该 worker
-> **在某些部署里起不来**（实测：DSH 桌面端 0.2.0-rc.2）。起不来时它们会一直
-> `waiting for workflowEngine`，激活审计据此判定**整条预设「加载失败」**——
-> 用户看到的是这两个预设里只有对话模式能用，工作模式根本不出现。
->
-> 取舍很直接：**少三个工具 ≪ 整条预设加载失败**。所以默认关掉。
-> 想在能跑 workflow 的部署里启用：把 `preset/cyrene-work/agent.cordis.yml` 里
-> 那三行的 `disabled: true` 删掉即可（先确认 `workflowEngine` 在你那儿能起来）。
+> **workflow / ralph 已移除**：DSH 0.4 起官方不再提供这两个工具及 `workflowEngine`；
+> 本预设的工作模式也不再挂对应行。需要委派时使用子代理工具。
 
 **这就是两套预设的意义**：以前想用角色人设就得放弃干活能力，于是只能"要干活时切回
 原来的工作模式"。现在**「昔涟工作模式」两者兼得** —— 角色人设整份替换系统提示词，
@@ -727,7 +719,7 @@ npm run wb:audit -- --strict  # 有问题时退出码 1（适合预提交；CI �
 | 项 | 声明 |
 | --- | --- |
 | Node.js | `>=22` |
-| DSH | `>=0.1.0 <0.3.0`（在 0.1.5-rc.2 实测；0.2.0+ 的声明式预设由 `scripts/install.mjs` 分支处理） |
+| DSH | 0.2.1-rc.2+ / 0.3.x / 0.4.x（精确范围见 `package.json` 的 `engines.dsh`） |
 | 运行时依赖 | 无（只用 `node:` 内置模块） |
 | 生命周期脚本 | 无（没有 `preinstall` / `install` / `postinstall` / `prepare`） |
 | 文件 | 读写 `<DSH_HOME>/cyrene-*.{md,json}`（记忆 / 风格 / 开关 / 扉页）；`worldbook/data` 只读 |

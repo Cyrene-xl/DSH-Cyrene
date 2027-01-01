@@ -9,7 +9,7 @@
 | 项 | 声明 | 说明 |
 | --- | --- | --- |
 | Node.js | `>=22` | 仓库零运行时依赖，测试用 `node:test`，需要 22 内置的测试运行器 |
-| DSH | `>=0.1.0 <0.3.0` | 在 **0.1.5-rc.2** 上实测（Android App / web profile）；0.2.0+ 的声明式预设由 `scripts/install.mjs` 分支处理 |
+| DSH | 见 `package.json` 的 `engines.dsh`（0.2.1-rc.2+ / 0.3.x / 0.4.x） | 在 0.3.0-rc.2 与 0.4.0-rc.2 上跑预设漂移对比；0.2.0+ 的声明式预设由 `scripts/install.mjs` 分支处理 |
 | Profile | `web` | 预设与客户端半边都按 web profile 验证；其它 profile 未验证 |
 | 固定源 | Commit | 安装请固定到 [`install-source.md`](./install-source.md) 里的 40 位 Commit，不要用浮动 `main` |
 
