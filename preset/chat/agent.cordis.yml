@@ -983,7 +983,7 @@
 # 「常驻」块内容恒定，走 context() 只落库一次；「命中」块需要本轮用户消息，
 # 走 agent/pre-step（assemble 跑在用户消息落库之前，读会话拿不到本轮消息）。
 #
-# 条目数据**随包发运**，在 worldbook/data/（61 条）。默认目录用 import.meta.url
+# 条目数据**随包发运**，在 worldbook/data/（70 条）。默认目录用 import.meta.url
 # 相对模块解析，装到哪都成立；要换成自己的世界书，在 <DSH_HOME>/cyrene-worldbook.json
 # 里用 dir 覆盖，或在该文件里写 enabled:false 关掉。
 - id: dsh-cyrene-worldbook

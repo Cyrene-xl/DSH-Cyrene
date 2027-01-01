@@ -387,7 +387,7 @@ node scripts/install.mjs --yes
 
 ## 世界书
 
-昔涟带着一份**随包发运的世界书**：61 条设定条目，覆盖她自己、相关角色、世界观与剧情。
+昔涟带着一份**随包发运的世界书**：70 条设定条目，覆盖她自己、相关角色、世界观与剧情。
 它不靠她去"查资料"，而是**按你这轮说的话自动挑出相关的几条**，注入进上下文。
 
 - **数据在哪**：包内的 `worldbook/data/`。装上就有，**不需要你自备任何东西**。
@@ -888,7 +888,7 @@ dsh-cyrene/
 │   ├── parse.mjs            解析 Cyrene-Agent 格式的条目（纯函数）
 │   ├── match.mjs            触发词 / 常驻 / 连带匹配（纯函数）
 │   ├── assemble.mjs         组装注入块（纯函数）
-│   └── data/                随包发运的世界书数据（61 条，5 个文件）
+│   └── data/                随包发运的世界书数据（70 条，5 个文件）
 ├── cordis.patch.yml         bundle patch：把插件挂进 loader
 ├── package.json             含 dsh.bundle.patch 等声明
 ├── plugin.json              DSH 插件清单

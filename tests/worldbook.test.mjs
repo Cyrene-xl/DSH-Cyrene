@@ -600,7 +600,7 @@ test('注入层：本轮消息一律从 agent/pre-step 的参数取，不读会�
 
 // ───────────────────────── 真实数据 ─────────────────────────
 
-test('真实数据：能解析你实际的 61 条世界书', { skip: !existsSync(REAL_DIR) && '真实世界书目录不存在' }, () => {
+test('真实数据：能解析随包的 70 条世界书', { skip: !existsSync(REAL_DIR) && '真实世界书目录不存在' }, () => {
   const entries = loadWorldbookDirectory(REAL_DIR);
   assert.ok(entries.length >= 60, `应解析出 60+ 条，实际 ${entries.length}`);
 
@@ -672,7 +672,7 @@ test('行尾：解析结果里不得残留任何 \\r', () => {
 });
 
 test('真实数据：整份数据转成 CRLF 后与 LF 逐字一致', { skip: !existsSync(REAL_DIR) && '真实世界书目录不存在' }, () => {
-  // 上一条用的是最小样例；这条拿随包的那 61 条真数据再跑一遍 ——
+  // 上一条用的是最小样例；这条拿随包的那 70 条真数据再跑一遍 ——
   // 它就是 Windows 检出在真实环境里的样子。
   const docs = readdirSync(REAL_DIR)
     .filter((name) => name.endsWith('.md'))

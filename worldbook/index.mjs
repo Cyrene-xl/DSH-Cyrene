@@ -159,7 +159,7 @@ export function currentConfig(now = Date.now()) {
  * （人设里本来就有事实边界那几条）。
  *
  * 现实动机：模型自带的知识库会给世界书没收录的角色补设定，可能是旧版本、也可能与
- * 我们发的那 61 条冲突。这一档把"不知道"变成一种明确的回答方式。
+ * 我们发的这 70 条冲突。这一档把"不知道"变成一种明确的回答方式。
  * @returns 注入文本。
  */
 function knowledgeBoundaryText() {

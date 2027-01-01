@@ -93,7 +93,7 @@
 
 ### 世界书数据
 
-`worldbook/data/` 下的 5 个文件（61 条设定条目）同样整理自 **Cyrene-Agent**
+`worldbook/data/` 下的 5 个文件（70 条设定条目）同样整理自 **Cyrene-Agent**
 （原作者 Playa，MIT License，`Copyright (c) 2026 Playa`），来源为上游戏的
 `prompts/worldbook/` 目录。许可与 IP 声明的范围与上一条完全一致。
 
