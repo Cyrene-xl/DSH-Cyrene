@@ -14,7 +14,6 @@
 | `dsh-anime-theme` | 第三方（zxr2115-1，MIT） | ❌ 同上 |
 | `dsh-meme` | 第三方（yyh-001，MIT） | ❌ 同上 |
 | `dsh-custom-splash` | 第三方 fork（MIT） | ❌ 引导去原仓库安装 |
-| `dsh-550c-boot` | 第三方（MIT，npm） | ❌ 引导去 npm / 原仓库安装 |
 | `dsha-brand-rename` / `dsha-hero-mascot` / `dsha-pet-button` | 本机 `plugin-src`（私用） | ❌ 无公开仓库，无权重分发 |
 | 你的 `dream-skin.json` 等配置 | 你自己，但**含个人数据** | ❌ 见下 |
 
@@ -36,10 +35,8 @@ dsh plugin --profile <你的 profile> add dsh-dream-skin
 dsh plugin --profile <你的 profile> add dsh-ui-boost
 dsh plugin --profile <你的 profile> add dsh-meme
 
-# 启动动画：两个里只装一个（都会往 index.html 注入首帧）
+# 启动动画
 dsh plugin --profile <你的 profile> add dsh-custom-splash
-# 或（DSH >= 0.2.0-rc.1）：
-dsh plugin --profile <你的 profile> add dsh-550c-boot
 ```
 
 | 插件 | 作用 | 仓库 |
@@ -49,7 +46,6 @@ dsh plugin --profile <你的 profile> add dsh-550c-boot
 | `dsh-meme` | 表情包图库与 `send_meme` | <https://github.com/yyh-001/dsh-meme> |
 | `dsh-anime-theme` | 随机二次元壁纸（可选，本项目配方未启用） | <https://github.com/zxr2115-1/dsh-anime-theme> |
 | `dsh-custom-splash` | 启动动画（自己的视频 / 内置 CSS 片头） | <https://github.com/diexianxiang/dsh-custom-splash>（现存 fork） |
-| `dsh-550c-boot` | 550C 片头 + UEG 授权界面（与上者二选一） | <https://github.com/yannicksong0106/dsh-550c-boot> |
 
 ## 第二步：填参数
 
@@ -129,12 +125,11 @@ dsh plugin --profile <你的 profile> add dsh-550c-boot
 | 表达风格（六档 + 温度） | **dsh-cyrene 自带**（设置 → 通用 → 表达风格；`/style` 命令同样可用） | `~/.dsh/cyrene-style.json` | **不会** |
 | 吉祥物图片 / 大小 / 位置 | `dsha-hero-mascot` | 浏览器 `localStorage`（`dsha-hero-mascot:view`） | **会** —— localStorage 按 origin 隔离，换端口或换包名后要重新上传 |
 | 启动动画（视频 / CSS） | `dsh-custom-splash` | `~/.dsh/dsh-custom-splash.json` + `~/.dsh/startup-video/boot.mp4` | **不会**（宿主文件） |
-| 启动动画（550C） | `dsh-550c-boot` | 设置页 → 550C；播放模式与曲库存在浏览器 localStorage | 模式/曲库**会**丢；片头本身随插件 |
 | 桌宠唤出 | `dsha-pet-button` | `~/.dsh/dsha-pet-button.json` | **不会**；`returnPackage` 在 0.2.x 应为 `dsh.android.client` |
 
 > 0.2.1 升级时吃过一次亏：`dsha-hero-mascot` 的吉祥物图与 `dsha-brand-rename` 的
 > 文案都曾只存 localStorage，换 origin 后整份消失。`dsha-brand-rename` 已经改成
-> 宿主持久化；吉祥物和 550C 的曲库仍是浏览器存储，迁移时记得重新设一次。
+> 宿主持久化；吉祥物仍是浏览器存储，迁移时记得重新设一次。
 
 ## 分享配方时的检查清单
 
